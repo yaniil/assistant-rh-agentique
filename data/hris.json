@@ -1,0 +1,22 @@
+{
+  "employees": {
+    "E001": {
+      "name": "Camille Martin",
+      "email": "camille.martin@altea-conseil.example",
+      "manager_email": "julien.robert@altea-conseil.example",
+      "balances": {"CP": 18.0, "RTT": 6.0}
+    },
+    "E002": {
+      "name": "Karim Benali",
+      "email": "karim.benali@altea-conseil.example",
+      "manager_email": "julien.robert@altea-conseil.example",
+      "balances": {"CP": 4.0, "RTT": 1.0}
+    },
+    "E003": {
+      "name": "Léa Dubois",
+      "email": "lea.dubois@altea-conseil.example",
+      "manager_email": "sophie.lefevre@altea-conseil.example",
+      "balances": {"CP": 25.0, "RTT": 10.0}
+    }
+  }
+}

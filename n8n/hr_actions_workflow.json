@@ -1,0 +1,106 @@
+{
+  "name": "Assistant RH - actions",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hr-actions",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "a1f0c7d2-0001-4c1e-9b1a-000000000001",
+      "name": "Webhook assistant RH",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 300],
+      "webhookId": "hr-actions"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict"},
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.event }}",
+                    "rightValue": "leave_request.created",
+                    "operator": {"type": "string", "operation": "equals"}
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Demande de congé"
+            },
+            {
+              "conditions": {
+                "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict"},
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.event }}",
+                    "rightValue": "hr_ticket.created",
+                    "operator": {"type": "string", "operation": "equals"}
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Ticket RH"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1f0c7d2-0002-4c1e-9b1a-000000000002",
+      "name": "Type d'événement",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "fromEmail": "assistant-rh@altea-conseil.example",
+        "toEmail": "={{ $json.body.data.manager_email }}",
+        "subject": "=Demande de congé {{ $json.body.data.id }} — {{ $json.body.data.employee_name }}",
+        "emailFormat": "text",
+        "text": "=Bonjour,\n\n{{ $json.body.data.employee_name }} demande {{ $json.body.data.days }} jour(s) de {{ $json.body.data.leave_type }} du {{ $json.body.data.start_date }} au {{ $json.body.data.end_date }}.\nMotif : {{ $json.body.data.reason || 'non précisé' }}\n\nMerci de valider ou refuser la demande dans le SIRH sous 5 jours ouvrés.\n\nL'assistant RH",
+        "options": {}
+      },
+      "id": "a1f0c7d2-0003-4c1e-9b1a-000000000003",
+      "name": "Mail au manager",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [500, 200]
+    },
+    {
+      "parameters": {
+        "fromEmail": "assistant-rh@altea-conseil.example",
+        "toEmail": "rh@altea-conseil.example",
+        "subject": "=[{{ $json.body.data.category }}] {{ $json.body.data.id }} — {{ $json.body.data.subject }}",
+        "emailFormat": "text",
+        "text": "=Nouveau ticket de {{ $json.body.data.employee_name }} ({{ $json.body.data.employee_email }}).\n\nCatégorie : {{ $json.body.data.category }}\nObjet : {{ $json.body.data.subject }}\n\n{{ $json.body.data.description }}",
+        "options": {}
+      },
+      "id": "a1f0c7d2-0004-4c1e-9b1a-000000000004",
+      "name": "Mail à l'équipe RH",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [500, 400]
+    }
+  ],
+  "connections": {
+    "Webhook assistant RH": {
+      "main": [[{"node": "Type d'événement", "type": "main", "index": 0}]]
+    },
+    "Type d'événement": {
+      "main": [
+        [{"node": "Mail au manager", "type": "main", "index": 0}],
+        [{"node": "Mail à l'équipe RH", "type": "main", "index": 0}]
+      ]
+    }
+  },
+  "settings": {"executionOrder": "v1"},
+  "pinData": {}
+}
