@@ -1,4 +1,4 @@
-"""Embeddings : Mistral (mistral-embed) en production, hashing local hors ligne et en tests."""
+"""Embeddings : Mistral ou OpenAI en production, hashing local hors ligne et en tests."""
 
 from __future__ import annotations
 
@@ -98,8 +98,13 @@ class HashingEmbeddings(Embeddings):
 
 
 def build_embeddings(settings: Settings) -> Embeddings:
-    if settings.resolved_embeddings_provider == "mistral":
+    provider = settings.resolved_embeddings_provider
+    if provider == "mistral":
         from langchain_mistralai import MistralAIEmbeddings
 
         return MistralAIEmbeddings(model="mistral-embed", api_key=settings.mistral_api_key)
+    if provider == "openai":
+        from langchain_openai import OpenAIEmbeddings
+
+        return OpenAIEmbeddings(model="text-embedding-3-small", api_key=settings.openai_api_key)
     return HashingEmbeddings()

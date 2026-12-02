@@ -32,7 +32,7 @@ class HRAssistant:
         self.index = HRDocumentIndex(
             build_embeddings(settings),
             persist_dir=str(settings.chroma_dir) if settings.chroma_dir else None,
-            collection_name=settings.collection_name,
+            collection_name=settings.resolved_collection_name,
         )
         if self.index.count() == 0:
             self.ingest()

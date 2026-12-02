@@ -5,7 +5,7 @@ WORKDIR /app
 
 COPY pyproject.toml README.md ./
 COPY src ./src
-RUN pip install ".[ui]"
+RUN pip install ".[ui,all-providers]"
 
 COPY data ./data
 COPY app ./app

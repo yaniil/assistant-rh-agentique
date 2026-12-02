@@ -4,6 +4,8 @@ Assistant interne qui répond aux questions des salariés à partir des **docume
 
 **Stack :** Python · LangGraph · Mistral (chat + `mistral-embed`) · ChromaDB · n8n · FastAPI · Streamlit · Docker · pytest · GitHub Actions
 
+**LLM interchangeable :** Mistral (par défaut), Claude, OpenAI ou Groq, en changeant une variable dans `.env`.
+
 > Les documents (`data/docs`) et les salariés (`data/hris.json`) décrivent une entreprise fictive, *Altéa Conseil*.
 
 ## Fonctionnalités
@@ -53,8 +55,8 @@ flowchart LR
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev,ui]"
-cp .env.example .env   # renseigner MISTRAL_API_KEY
+pip install -e ".[dev,ui,all-providers]"
+cp .env.example .env   # choisir LLM_PROVIDER et renseigner sa clé API
 assistant-rh ingest    # indexe data/docs dans ChromaDB
 assistant-rh chat --employee E001
 ```
@@ -69,7 +71,7 @@ streamlit run app/streamlit_app.py             # http://localhost:8501
 ### Avec Docker Compose (API + interface + n8n)
 
 ```bash
-cp .env.example .env   # renseigner MISTRAL_API_KEY
+cp .env.example .env   # choisir LLM_PROVIDER et renseigner sa clé API
 docker compose up --build
 ```
 
@@ -106,13 +108,13 @@ Exemple de parcours agentique :
 pytest -q
 ```
 
-43 tests, **sans clé API ni réseau** : le LLM est remplacé par un modèle scénarisé (`tests/fakes.py`) qui rejoue des appels d'outils, et les embeddings par un encodeur local par hachage. Ils couvrent :
+51 tests, **sans clé API ni réseau** : le LLM est remplacé par un modèle scénarisé (`tests/fakes.py`) qui rejoue des appels d'outils, et les embeddings par un encodeur local par hachage. Ils couvrent :
 
 - la qualité de la recherche (le bon extrait dans le top 3 pour des questions types) ;
 - le graphe complet : réponse citée, relance si citation absente, signalement si citation inventée, blocage d'injection avant le LLM ;
 - les actions : demande de congé (jours ouvrés, fériés, solde avec demandes en attente), erreurs métier, ticket, événement n8n envoyé ;
 - l'isolation des données et des conversations entre salariés ;
-- l'API FastAPI et le client webhook n8n.
+- l'API FastAPI, le client webhook n8n et le choix du fournisseur de LLM.
 
 La CI GitHub Actions exécute `ruff`, les tests et le build Docker.
 
@@ -124,10 +126,11 @@ src/hr_assistant/
 ├── tools.py        # outils appelables par l'agent
 ├── retriever.py    # index ChromaDB
 ├── ingestion.py    # découpage des documents en extraits citables
-├── embeddings.py   # Mistral ou hachage local (hors ligne)
+├── embeddings.py   # Mistral, OpenAI ou hachage local (hors ligne)
 ├── guardrails.py   # anti-injection et contrôle des citations
 ├── hris.py         # SIRH simulé : soldes, jours ouvrés/fériés, demandes, tickets
 ├── notifier.py     # client webhook n8n
+├── llm.py          # LLM interchangeable : Mistral, Claude, OpenAI, Groq
 ├── service.py      # assemblage des composants
 ├── api.py          # FastAPI
 └── cli.py          # ingestion et chat en terminal
@@ -139,11 +142,25 @@ tests/
 
 ## Configuration
 
+### Changer de fournisseur / de clé API
+
+Dans `.env`, choisissez le fournisseur et renseignez **uniquement sa clé** :
+
+| `LLM_PROVIDER` | Clé à renseigner | Modèle par défaut | Paquet |
+|---|---|---|---|
+| `mistral` | `MISTRAL_API_KEY` | `mistral-large-latest` | inclus |
+| `anthropic` (Claude) | `ANTHROPIC_API_KEY` | `claude-opus-5-5` | `pip install -e ".[anthropic]"` |
+| `openai` | `OPENAI_API_KEY` | `gpt-4o-mini` | `pip install -e ".[openai]"` |
+| `groq` | `GROQ_API_KEY` | `llama-3.3-70b-versatile` | `pip install -e ".[groq]"` |
+
+`LLM_MODEL` permet de choisir un autre modèle du même fournisseur. Les documents sont encodés avec Mistral ou OpenAI si une de ces clés est présente, sinon avec un encodeur local hors ligne ; chaque encodeur a sa propre collection ChromaDB, réindexée automatiquement.
+
 | Variable | Défaut | Description |
 |---|---|---|
-| `MISTRAL_API_KEY` | — | clé API Mistral |
-| `MISTRAL_MODEL` | `mistral-large-latest` | modèle de chat |
-| `EMBEDDINGS_PROVIDER` | `mistral` si clé, sinon `hashing` | encodeur des documents |
+| `LLM_PROVIDER` | `mistral` | fournisseur du LLM de chat |
+| `LLM_MODEL` | défaut du fournisseur | modèle de chat |
+| `MISTRAL_API_KEY` / `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `GROQ_API_KEY` | — | clé du fournisseur choisi |
+| `EMBEDDINGS_PROVIDER` | `mistral` ou `openai` si clé, sinon `hashing` | encodeur des documents |
 | `CHROMA_DIR` | `.chroma` | répertoire de persistance ChromaDB |
 | `DOCS_DIR` | `data/docs` | documents RH à indexer |
 | `N8N_WEBHOOK_URL` | — | webhook n8n des actions (vide = désactivé) |

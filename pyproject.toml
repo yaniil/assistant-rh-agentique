@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "assistant-rh-agentique"
 version = "0.1.0"
-description = "Assistant RH agentique : RAG sur les documents internes (ChromaDB + Mistral) et actions via LangGraph et n8n."
+description = "Assistant RH agentique : RAG sur les documents internes (ChromaDB + Mistral) et actions via LangGraph et n8n. LLM interchangeable (Mistral, Claude, OpenAI, Groq)."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -22,6 +22,10 @@ dependencies = [
 
 [project.optional-dependencies]
 ui = ["streamlit>=1.35"]
+anthropic = ["langchain-anthropic>=1.0"]
+openai = ["langchain-openai>=1.0"]
+groq = ["langchain-groq>=1.0"]
+all-providers = ["langchain-anthropic>=1.0", "langchain-openai>=1.0", "langchain-groq>=1.0"]
 dev = ["pytest>=8", "ruff>=0.5"]
 
 [project.scripts]

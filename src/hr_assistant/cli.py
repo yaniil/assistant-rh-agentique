@@ -24,7 +24,7 @@ def main() -> None:
         from hr_assistant.retriever import HRDocumentIndex
 
         index = HRDocumentIndex(
-            build_embeddings(settings), str(settings.chroma_dir), settings.collection_name
+            build_embeddings(settings), str(settings.chroma_dir), settings.resolved_collection_name
         )
         n = index.rebuild(load_documents(settings.docs_dir))
         print(f"{n} extraits indexés depuis {settings.docs_dir}")

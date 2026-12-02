@@ -107,7 +107,7 @@ def build_agent(
 
     def guard_input(state: AgentState) -> dict:
         question = state["messages"][-1]
-        if looks_like_prompt_injection(str(question.content)):
+        if looks_like_prompt_injection(question.text):
             return {"messages": [AIMessage(REFUSAL, response_metadata={"blocked": True})]}
         return {"citation_retries": 0}
 
@@ -127,7 +127,7 @@ def build_agent(
     def verify_citations(state: AgentState) -> dict:
         turn = current_turn(state["messages"])
         answer = state["messages"][-1]
-        result = check_citations(str(answer.content), set(retrieved_sources(turn)))
+        result = check_citations(answer.text, set(retrieved_sources(turn)))
         if result.ok:
             return {}
         retries = state.get("citation_retries", 0)
@@ -143,7 +143,7 @@ def build_agent(
         return {
             "messages": [
                 AIMessage(
-                    str(answer.content) + UNVERIFIED_WARNING,
+                    answer.text + UNVERIFIED_WARNING,
                     id=answer.id,
                     response_metadata={"unverified": True},
                 )
@@ -171,9 +171,9 @@ def summarize_turn(messages: list[BaseMessage]) -> dict:
     turn = current_turn(messages)
     answer = messages[-1]
     sources = retrieved_sources(turn)
-    cited = check_citations(str(answer.content), set(sources)).cited
+    cited = check_citations(answer.text, set(sources)).cited
     return {
-        "answer": str(answer.content),
+        "answer": answer.text,
         "sources": [sources[i] for i in sorted(cited) if i in sources],
         "actions": tool_artifacts(turn, ACTION_TOOLS),
         "blocked": bool(answer.response_metadata.get("blocked")),

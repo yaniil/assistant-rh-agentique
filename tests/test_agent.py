@@ -133,3 +133,21 @@ def test_conversation_memory_is_isolated_per_employee(make_assistant):
     assistant.ask("E002", "Comment je m'appelle ?", thread_id="t1")
     contents = [m.content for m in llm.received[1]]
     assert "Je m'appelle Camille" not in contents
+
+
+def test_block_content_answers_are_supported(make_assistant):
+    """Réponses en liste de blocs (format Claude avec raisonnement)."""
+    llm = ScriptedChatModel(
+        responses=[
+            tool_call("search_hr_documents", query="télétravail"),
+            AIMessage(
+                [
+                    {"type": "thinking", "thinking": "..."},
+                    {"type": "text", "text": "Jusqu'à 2 jours par semaine [teletravail#1]."},
+                ]
+            ),
+        ]
+    )
+    result = make_assistant(llm).ask("E001", "Combien de jours de télétravail ?")
+    assert result["answer"] == "Jusqu'à 2 jours par semaine [teletravail#1]."
+    assert result["verified"]
