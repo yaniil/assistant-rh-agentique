@@ -1,5 +1,14 @@
 # Assistant RH agentique
 
+**En bref**
+- Un assistant interne qui répond aux questions des salariés (congés, absences, règles internes) à partir des documents RH de l'entreprise, en citant ses sources.
+- Il peut aussi agir : consulter un solde de congés, déposer une demande d'absence ou ouvrir un ticket RH, puis prévenir le manager par mail.
+- Il vérifie que chaque réponse cite un document réellement trouvé ; sinon il recommence ou signale la réponse comme non vérifiée.
+
+**TL;DR (EN)** — Internal HR assistant: RAG over company HR documents with cited sources, and a LangGraph agent that checks leave balances, files leave requests and opens HR tickets (n8n notifications), with citation checks and prompt-injection guards. FastAPI, Streamlit, Docker, CI.
+
+---
+
 Assistant interne qui répond aux questions des salariés à partir des **documents RH de l'entreprise** (RAG avec citation des sources) et qui **passe à l'action** via appel d'outils : consultation du solde de congés, dépôt d'une demande d'absence, création d'un ticket RH. Les actions déclenchent un **workflow n8n** (mail au manager, mail à l'équipe RH).
 
 **Stack :** Python · LangGraph · Mistral (chat + `mistral-embed`) · ChromaDB · n8n · FastAPI · Streamlit · Docker · pytest · GitHub Actions
